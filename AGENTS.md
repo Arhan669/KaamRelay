@@ -33,3 +33,5 @@ use the editor.
 - Keep healthcare reads in public RLS-scoped queries and consequential writes in authenticated confirmation RPCs; database transactions enforce authorization, deduplication, freshness and capacity.
 - Use the shared Live voice hook and persistent relay for voice; preserve native delegation history, cancellation, heartbeat and final-usage draining.
 - Keep dataset coverage and impact targets separate from measured results; only persisted and evaluated data may populate measured statistics.
+- Match PIN codes only against recorded facility postal codes and disclose location coverage gaps; never infer proximity from demonstration distances.
+- Ground medical speech in curated public source summaries shared by the live and delegated prompts; source grounding is not fine-tuning or clinical validation.

@@ -62,6 +62,7 @@ export type Database = {
           id: string
           kind: string
           name: string
+          postal_code: string | null
           services: string[]
           source: string
           synthetic: boolean
@@ -78,6 +79,7 @@ export type Database = {
           id: string
           kind: string
           name: string
+          postal_code?: string | null
           services: string[]
           source: string
           synthetic?: boolean
@@ -94,6 +96,7 @@ export type Database = {
           id?: string
           kind?: string
           name?: string
+          postal_code?: string | null
           services?: string[]
           source?: string
           synthetic?: boolean

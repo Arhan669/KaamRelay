@@ -1,5 +1,7 @@
 # ArogyaSetu Voice
-- [ ] Area / six-digit Indian PIN-code search and medical answers grounded in reputable public references
+- [ ] Confirm Scaler/Wispr Flow demo-data eligibility — waiting for competition rules or submission link
+- [x] Area / six-digit Indian PIN-code validation and recorded-location matching; three public WHO references ground medical answers
+- [ ] Nationwide area/PIN discovery — deferred by user until Google Maps connection
 - [x] Pan-India first screen without a hospital directory; general questions and model-driven first-sentence language detection across Indian languages and English
 - [x] Patient experience, facility discovery and accessible voice controls
 - [x] Persistent booking and authorized staff confirmation implementation

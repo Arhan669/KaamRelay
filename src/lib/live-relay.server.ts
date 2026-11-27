@@ -1,3 +1,4 @@
+import { medicalReferences, medicalSafety } from "./medical-references";
 import { isConversationLanguage } from "./health-rules";
 import { healthTool, runHealthTool, verifyVoiceUser, type VoiceBusiness } from "./voice-health.server";
 
@@ -91,7 +92,7 @@ Backchannel policy: Use moderate listening sounds without taking over.
 Interruption policy: Stop speaking and listen to corrections without cancelling completed business actions.
 Delegation policy:
 Backend tools: Look up verified synthetic facilities; prepare demonstration appointments; execute explicit confirmation; authorized staff can update their own facility's general physician availability.
-Delegate to the backend when: Any facility lookup, booking, confirmation, staff update, careful general reasoning or correction is requested. Always read verified results before answering. Explain unavailable nearest facilities and offer confirmed alternatives. Never invent a date; look up current date. Read exact proposal details and ask for a clear yes before execution.
+Delegate to the backend when: Any facility lookup, booking, confirmation, staff update, careful general reasoning or correction is requested. Always read verified results before answering. Explain unavailable nearest facilities and offer confirmed alternatives. Ask for an area or six-digit Indian PIN code before a facility lookup; no nationwide connection exists. Do not infer that a Pune demo facility serves another PIN code. Never invent a date; look up current date. Read exact proposal details and ask for a clear yes before execution.
 Do not delegate to the backend when: Greeting, clarifying missing information, or repeating still-current information. Wait for verified backend outcomes before claiming success.`;
 
 type HealthResult = Awaited<ReturnType<typeof runHealthTool>>;
@@ -118,7 +119,7 @@ async function answerQuestion(
       {
         model: config.backendModel,
         input: messages,
-        instructions: conversationInstructions + ` Selected language: ${config.business.language}. Mode: ${config.business.mode}. For Auto, detect the latest user's spoken language and reply in it; if uncertain, ask their preferred language. Otherwise reply in the selected language. Answer general questions as well as healthcare queries. Use health_network only for facility data and healthcare actions. Never treat tool errors as success. Keep output under 120 words.`,
+        instructions: conversationInstructions + medicalSafety + " Reviewed source summaries: " + JSON.stringify(medicalReferences) + ` Selected language: ${config.business.language}. Mode: ${config.business.mode}. For Auto, detect the latest user's spoken language and reply in it; if uncertain, ask their preferred language. Otherwise reply in the selected language. Answer general questions as well as healthcare queries. Use health_network only for facility data and healthcare actions. Never treat tool errors as success. Keep output under 120 words.`,
         reasoning: { effort: "medium", summary: "auto" },
         include: ["reasoning.encrypted_content"],
         tools: [healthTool],
@@ -480,7 +481,7 @@ export function bindLiveConnection(
         type: "session.start",
         session: {
           model: config.liveModel,
-          instructions: conversationInstructions + ` Selected language: ${config.business.language}. Mode: ${config.business.mode}.`,
+          instructions: conversationInstructions + medicalSafety + " Reviewed source summaries: " + JSON.stringify(medicalReferences) + ` Selected language: ${config.business.language}. Mode: ${config.business.mode}.`,
           audio: { output: { voice: "marin" } },
           delegation: { type: "client" },
         },

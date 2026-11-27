@@ -1,11 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import type { Database } from '@/integrations/supabase/types';
-import { isVerbalConfirmation, tomorrowISO } from './health-rules';
+import { isVerbalConfirmation, tomorrowISO, validateLocation, matchesLocation } from './health-rules';
 export type VoiceBusiness = { token?: string; language:string; mode:'patient'|'staff'; pending?: {id:string; after:number} };
 export const healthTool = {
  type:'function' as const, name:'health_network', description:'Read verified synthetic facilities, prepare a booking or authorized staff update, or execute an explicitly confirmed pending proposal. Never invent records.',
- parameters:{type:'object',properties:{action:{type:'string',enum:['lookup','prepare_booking','prepare_availability','confirm']},facility_id:{type:['string','null']},visit_date:{type:['string','null']},visit_time:{type:['string','null']},available:{type:['boolean','null']}},required:['action','facility_id','visit_date','visit_time','available'],additionalProperties:false},strict:true,
+ parameters:{type:'object',properties:{action:{type:'string',enum:['lookup','prepare_booking','prepare_availability','confirm']},facility_id:{type:['string','null']},visit_date:{type:['string','null']},visit_time:{type:['string','null']},available:{type:['boolean','null']},location:{type:['string','null']}},required:['action','facility_id','visit_date','visit_time','available','location'],additionalProperties:false},strict:true,
 };
 function client(token?:string) {
  const key=process.env['SUPABASE_PUBLISHABLE_KEY']; const url=process.env['SUPABASE_URL'];
@@ -14,9 +14,9 @@ function client(token?:string) {
 }
 export async function verifyVoiceUser(token:string) { const {data,error}=await client(token).auth.getUser(token); if(error||!data.user) throw new Error('Please sign in again before booking or changing a facility.'); }
 export async function runHealthTool(raw:unknown,business:VoiceBusiness,transcripts:{role:string;text:string}[]) {
- const args=z.object({action:z.enum(['lookup','prepare_booking','prepare_availability','confirm']),facility_id:z.string().nullable(),visit_date:z.string().nullable(),visit_time:z.string().nullable(),available:z.boolean().nullable()}).strict().parse(raw);
+ const args=z.object({action:z.enum(['lookup','prepare_booking','prepare_availability','confirm']),facility_id:z.string().nullable(),visit_date:z.string().nullable(),visit_time:z.string().nullable(),available:z.boolean().nullable(),location:z.string().max(100).nullable()}).strict().parse(raw);
  const db=client(business.token);
- if(args.action==='lookup') { const {data,error}=await db.from('facilities').select('*').order('distance_km').limit(50);if(error)throw new Error(error.message);return {facilities:data,synthetic:true,today:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),tomorrow:tomorrowISO(),note:'All records are synthetic demonstration data. Verification refers to demo records only. Availability expires after 24 hours. No real contact or transport schedule is verified.'}; }
+ if(args.action==='lookup') { if(!args.location)return {error:'Ask for an area name or six-digit Indian PIN code first. Do not infer a location.'}; const location=validateLocation(args.location);if(!location.valid)return {error:location.error};const {data,error}=await db.from('facilities').select('*').order('distance_km').limit(50);if(error)throw new Error(error.message);return {facilities:(data??[]).filter(f=>matchesLocation(f,location.location)),location:location.location,nationwide_discovery:'not_connected',synthetic:true,today:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),tomorrow:tomorrowISO(),note:'All records are synthetic demonstration data. Verification refers to demo records only. Availability expires after 24 hours. No real contact or transport schedule is verified. PIN codes with no recorded verification must return no results. Distances are demo distances from Velhe, not distances from the requested PIN code.'}; }
  if(!business.token) return {error:'Sign in to save a demonstration appointment. Facility lookups do not require sign-in.'};
  if(args.action==='confirm') {
   const pending=business.pending;

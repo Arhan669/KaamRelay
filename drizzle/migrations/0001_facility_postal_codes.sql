@@ -1,0 +1,1 @@
+ALTER TABLE public.facilities ADD COLUMN postal_code text CHECK (postal_code IS NULL OR postal_code ~ '^[1-9][0-9]{5}$'); CREATE INDEX facilities_postal_code_idx ON public.facilities(postal_code); COMMENT ON COLUMN public.facilities.postal_code IS 'Populate only from a verified facility location source; NULL means PIN-code coverage unknown.';
