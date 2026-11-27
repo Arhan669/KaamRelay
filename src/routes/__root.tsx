@@ -82,9 +82,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ArogyaSetu Voice — Never Travel for Nothing" },
+      { title: "Kahiye — Never Travel for Nothing" },
       { name: "description", content: "Voice-first verified healthcare access for rural India." },
-      { property: "og:title", content: "ArogyaSetu Voice" },
+      { property: "og:title", content: "Kahiye" },
       { property: "og:description", content: "Never travel for nothing. Find verified healthcare in your language." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
