@@ -3,8 +3,8 @@
 A two-sided, voice-first healthcare availability prototype for rural India. **All five facilities, distances, availability and bookings are synthetic demonstration data. This is not an official government service or medical advice.** In an emergency, seek immediate care / call 112; do not wait for availability checks.
 
 ## Implemented
-- Live microphone / WebRTC conversations, streaming captions, spoken answers, language-selected openings and model-driven code-switching.
-- Marathi, Hindi and Gujarati priority pilots (experimental, not field-validated); English fallback.
+- Live microphone / WebRTC conversations, streaming captions, spoken answers and model-driven code-switching. The default is listener-first: detect the first spoken sentence's language, answer in the same language, and ask for the preferred language if uncertain.
+- General questions and pan-India presentation without loading a nationwide hospital directory. All 22 scheduled Indian languages plus English are selectable, experimental and not field-validated; Marathi, Hindi and Gujarati remain priority evaluation languages.
 - Facility sources, timestamps, confirmed/outdated/unknown states; 24-hour freshness requirement.
 - Authenticated persistent appointment proposals and explicit confirmation; database-enforced slot validation, capacity, durable deduplication and replacement of unconfirmed proposals.
 - Assigned staff can prepare/confirm general physician availability changes; affected appointments are marked changed, notifications are persisted, and open patient screens refresh through live updates.
@@ -36,7 +36,7 @@ The project owner assigns an existing authenticated account to a synthetic facil
 Voice credentials are sent only over the same-origin app control socket, never to a third-party page. The gateway model defaults are `openai/gpt-live-1.1` and `openai/gpt-6.1-sol`. Use the shared hook, native relay, server-owned run IDs, transcript revision guards, business proposals, heartbeat and Stop lifecycle. Calls use workspace credits; initialization has a 15-second voice minimum. Stop silences media immediately while waiting briefly for final usage.
 
 ## Dataset infrastructure / integrations still pending
-No BHASHINI or AI4Bharat connection is provisioned. No licensed speech recordings or translation corpora have been imported. The dataset register starts empty. Planned languages are unsupported; transcription accuracy, dialects, field reliability and all impact outcomes are unmeasured. Real-time captioning is not a clinical transcript and may contain errors.
+No BHASHINI or AI4Bharat connection is provisioned. No licensed speech recordings or translation corpora have been imported. The dataset register starts empty. The 22 selectable languages use experimental model-driven speech, not a guarantee of language or dialect reliability; transcription accuracy, field reliability and all impact outcomes are unmeasured. Real-time captioning is not a clinical transcript and may contain errors. General answers do not have live web search and must not be treated as verified current information.
 
 Use `scripts/validate-corpus.ts` to validate and deduplicate a consented public text corpus manifest offline before licensing review. It does not import recordings or claim legal clearance. A future authenticated ingestion service, audio validation, consent-based correction collection and measured language benchmarks are pending. Never upload private patient records for training.
 

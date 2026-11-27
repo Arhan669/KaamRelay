@@ -1,3 +1,4 @@
+import { isConversationLanguage } from "./health-rules";
 import { healthTool, runHealthTool, verifyVoiceUser, type VoiceBusiness } from "./voice-health.server";
 
 import {
@@ -5,16 +6,14 @@ import {
   streamResponse,
   type LiveCommand,
   type LiveEvent,
-  type LiveModel,
-  type ResponsesInputItem,
-  type ResponsesRequest,
+  type RequestFor,
   type ResponsesResponse,
 } from "@lovable.dev/ai-gateway";
 
 export type LiveConfig = {
   business: VoiceBusiness;
-  liveModel: LiveModel;
-  backendModel: ResponsesRequest["model"];
+  liveModel: 'openai/gpt-live-1.1';
+  backendModel: 'openai/gpt-6.1-sol';
   openingInstructions?: string;
 };
 
@@ -46,7 +45,7 @@ type DelegationEvent = Extract<ProviderEvent, { type: "session.delegation.create
 type VoiceSession = Awaited<ReturnType<typeof connectLive>>;
 
 export function getLiveConfig(): LiveConfig {
-  const config: LiveConfig = { ...liveSettings, business: { language: 'Marathi', mode: 'patient' } };
+  const config: LiveConfig = { ...liveSettings, business: { language: 'Auto', mode: 'patient' }, openingInstructions: '' };
   return config;
 }
 
@@ -87,15 +86,16 @@ export function handleLiveRequest(request: Request): Response {
   return new Response(null, response);
 }
 
-const conversationInstructions = `You are the ArogyaSetu Voice healthcare accessibility assistant for rural India. Speak calmly in the selected Indian language; detect and follow language switches. Initially Marathi. Keep replies brief. All facilities and appointments are synthetic demonstration data, never real healthcare bookings. Never diagnose or invent availability, transport or contact information. For urgent symptoms recommend immediate emergency care / 112; do not delay to check availability.
+const conversationInstructions = `You are the ArogyaSetu Voice healthcare accessibility assistant for rural India. Help people across India with general questions, explanations, everyday information and healthcare access. Answer general questions directly using your knowledge; never claim live search or current facts you cannot verify. Speak calmly and briefly. Support English and all 22 scheduled Indian languages: Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri, Marathi, Nepali, Odia, Punjabi, Sanskrit, Santali, Sindhi, Tamil, Telugu and Urdu. Language support is experimental, not guaranteed. When selected language is Auto, wait for the user's first sentence, detect the spoken language and answer in that same language, following subsequent code-switching. If the first sentence is too short, ambiguous or not understood, ask which language they prefer before answering; do not assume Hindi, Marathi or English. Ask briefly in English and Hindi if no language is identifiable. If a specific language is selected, use it and ask before switching if unclear. All facilities and appointments are synthetic demonstration data, never real healthcare bookings. Never diagnose or invent availability, transport or contact information. For urgent symptoms recommend immediate emergency care / 112; do not delay to check availability.
 Backchannel policy: Use moderate listening sounds without taking over.
 Interruption policy: Stop speaking and listen to corrections without cancelling completed business actions.
 Delegation policy:
 Backend tools: Look up verified synthetic facilities; prepare demonstration appointments; execute explicit confirmation; authorized staff can update their own facility's general physician availability.
-Delegate to the backend when: Any facility lookup, booking, confirmation, staff update or correction is requested. Always read verified results before answering. Explain unavailable nearest facilities and offer confirmed alternatives. Never invent a date; look up current date. Read exact proposal details and ask for a clear yes before execution.
+Delegate to the backend when: Any facility lookup, booking, confirmation, staff update, careful general reasoning or correction is requested. Always read verified results before answering. Explain unavailable nearest facilities and offer confirmed alternatives. Never invent a date; look up current date. Read exact proposal details and ask for a clear yes before execution.
 Do not delegate to the backend when: Greeting, clarifying missing information, or repeating still-current information. Wait for verified backend outcomes before claiming success.`;
 
 type HealthResult = Awaited<ReturnType<typeof runHealthTool>>;
+type BackendInput = Exclude<NonNullable<Extract<RequestFor<'responses'>, { model: 'openai/gpt-6.1-sol' }>['input']>, string>[number];
 
 function isListeningSound(text: string) {
   const normalized = text.toLowerCase().replace(/[\s\p{Pd}]/gu, "");
@@ -103,7 +103,7 @@ function isListeningSound(text: string) {
 }
 
 async function answerQuestion(
-  messages: ResponsesInputItem[],
+  messages: BackendInput[],
   config: LiveConfig,
   correlation: { runID: string; sessionID: string; delegationID: string },
   signal: AbortSignal,
@@ -118,7 +118,7 @@ async function answerQuestion(
       {
         model: config.backendModel,
         input: messages,
-        instructions: conversationInstructions + ` Selected language: ${config.business.language}. Mode: ${config.business.mode}. Reply in that language. Use health_network for verified data and actions. Never treat tool errors as success. Keep output under 120 words.`,
+        instructions: conversationInstructions + ` Selected language: ${config.business.language}. Mode: ${config.business.mode}. For Auto, detect the latest user's spoken language and reply in it; if uncertain, ask their preferred language. Otherwise reply in the selected language. Answer general questions as well as healthcare queries. Use health_network only for facility data and healthcare actions. Never treat tool errors as success. Keep output under 120 words.`,
         reasoning: { effort: "medium", summary: "auto" },
         include: ["reasoning.encrypted_content"],
         tools: [healthTool],
@@ -130,7 +130,7 @@ async function answerQuestion(
         metadata: { live_session_id: correlation.sessionID, delegation_id: correlation.delegationID },
       },
     );
-    let completed: ResponsesResponse | undefined;
+    let completed: ResponsesResponse<'openai/gpt-6.1-sol'> | undefined;
     let incomplete = false;
     // Drain through HTTP EOF so successful work is not recorded as cancelled by the Gateway.
     for await (const event of stream) {
@@ -213,7 +213,7 @@ export function bindLiveConnection(
     plan?: HealthResult;
   }> = [];
   let completedDelegation: (typeof pendingDelegations)[number] | undefined;
-  const backendMessages: ResponsesInputItem[] = [];
+  const backendMessages: BackendInput[] = [];
   let transcriptCursor = 0;
   let restartTimer: ReturnType<typeof setTimeout> | undefined;
   let browserReady = false;
@@ -520,7 +520,7 @@ export function bindLiveConnection(
         execution.waitUntil(
           (async () => {
             if (typeof event.token === 'string' && event.token) { await verifyVoiceUser(event.token); config.business.token = event.token; }
-            if (['Marathi','Hindi','Gujarati','English'].includes(event.language)) config.business.language=event.language;
+            if (isConversationLanguage(event.language)) config.business.language=event.language;
             if (event.mode === 'staff') config.business.mode='staff';
             await startSession(event.sdp);
           })().catch((error) => {
