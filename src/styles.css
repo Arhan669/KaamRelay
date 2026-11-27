@@ -28,7 +28,7 @@
 .topbar { height:82px; padding:0 39px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; background:var(--card); gap:15px; }
 .breadcrumb { display:flex; align-items:center; gap:10px; font-size:12px; color:var(--muted-foreground); }
 .header-actions { display:flex; align-items:center; gap:18px; }
-.language-select { background:transparent; border:0; font-size:12px; max-width:125px; color:var(--foreground); cursor:pointer; }
+.language-select { background:transparent; border:0; font-size:12px; max-width:125px; padding-right:16px; text-overflow:ellipsis; color:var(--foreground); cursor:pointer; }
 .avatar { width:33px; height:33px; background:var(--secondary); border:1px solid var(--border); color:var(--primary); border-radius:50%; display:grid; place-items:center; font-size:11px; font-weight:700; }
 .page-content { max-width:1470px; padding:32px 39px 25px; margin:auto; }
 .page-heading { display:flex; justify-content:space-between; gap:20px; align-items:center; margin-bottom:27px; }

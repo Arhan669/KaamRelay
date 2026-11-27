@@ -1,4 +1,4 @@
-# Kahiye — Never Travel for Nothing
+# Sahi Jagah — Never Travel for Nothing
 
 A two-sided, voice-first healthcare availability prototype for rural India. **All five facilities, distances, availability and bookings are synthetic demonstration data. This is not an official government service or medical advice.** In an emergency, seek immediate care / call 112; do not wait for availability checks.
 

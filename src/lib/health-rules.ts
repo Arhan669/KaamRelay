@@ -20,4 +20,4 @@ export function matchesLocation(facility: {area:string;postal_code?:string|null}
 }
 export const slots = ['09:30 AM','10:30 AM','11:30 AM'];
 export function tomorrowISO() { const d = new Date(); d.setDate(d.getDate()+1); return new Intl.DateTimeFormat('en-CA',{ timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit' }).format(d); }
-export function pageHead(title: string, description: string) { return { meta:[{title: `${title} · Kahiye`},{name:'description',content:description},{property:'og:title',content:`${title} · Kahiye`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}] }; }
+export function pageHead(title: string, description: string) { return { meta:[{title: `${title} · Sahi Jagah`},{name:'description',content:description},{property:'og:title',content:`${title} · Sahi Jagah`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}] }; }
