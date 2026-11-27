@@ -1,5 +1,6 @@
 # ArogyaSetu Voice
-- [ ] Confirm Scaler/Wispr Flow demo-data eligibility — waiting for competition rules or submission link
+- [x] Review supplied competition excerpt: prioritize one real problem whose main task is completed by voice; excerpt does not specify demo-data eligibility
+- [ ] Confirm explicit competition demo-data restrictions — full eligibility rules not supplied
 - [x] Area / six-digit Indian PIN-code validation and recorded-location matching; three public WHO references ground medical answers
 - [ ] Nationwide area/PIN discovery — deferred by user until Google Maps connection
 - [x] Pan-India first screen without a hospital directory; general questions and model-driven first-sentence language detection across Indian languages and English
