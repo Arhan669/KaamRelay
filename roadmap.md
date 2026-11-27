@@ -1,4 +1,5 @@
 # ArogyaSetu Voice
+- [ ] Area / six-digit Indian PIN-code search and medical answers grounded in reputable public references
 - [x] Pan-India first screen without a hospital directory; general questions and model-driven first-sentence language detection across Indian languages and English
 - [x] Patient experience, facility discovery and accessible voice controls
 - [x] Persistent booking and authorized staff confirmation implementation
