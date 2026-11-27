@@ -1,29 +1,48 @@
-# Welcome to your Lovable project
+# ArogyaSetu Voice — Never Travel for Nothing
 
-This project was built with [Lovable](https://lovable.dev).
+A two-sided, voice-first healthcare availability prototype for rural India. **All five facilities, distances, availability and bookings are synthetic demonstration data. This is not an official government service or medical advice.** In an emergency, seek immediate care / call 112; do not wait for availability checks.
 
-## Build with Lovable
+## Implemented
+- Live microphone / WebRTC conversations, streaming captions, spoken answers, language-selected openings and model-driven code-switching.
+- Marathi, Hindi and Gujarati priority pilots (experimental, not field-validated); English fallback.
+- Facility sources, timestamps, confirmed/outdated/unknown states; 24-hour freshness requirement.
+- Authenticated persistent appointment proposals and explicit confirmation; database-enforced slot validation, capacity, durable deduplication and replacement of unconfirmed proposals.
+- Assigned staff can prepare/confirm general physician availability changes; affected appointments are marked changed, notifications are persisted, and open patient screens refresh through live updates.
+- Language coverage for 22 languages with real corpus register counts and no fabricated accuracy.
+- Impact page separating stored demo booking counts from pilot targets.
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+## Setup
+Use Bun 1.3+ / Node 22+. Install with `bun install`, then `bun run dev --host 0.0.0.0 --port 8080`. Tests: `bunx vitest run --maxWorkers=2`.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+Lovable Cloud provisions the PostgreSQL database and auth. The checked-in migrations under `drizzle/migrations` define schema, policies and demo seeds; apply migrations through Lovable, not manually editing the managed journal. Public facility reads are RLS-scoped; appointments and notifications are owner-only. Server confirmation functions validate assigned staff membership again before each change. No public role assignment endpoint exists.
 
-## Development
+## Environment
+Managed by Lovable Secrets; never commit values:
+- `LOVABLE_API_KEY`: server-only AI Gateway credentials, automatic SDK authentication.
+- `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`: server database connection.
+- `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`: generated browser public configuration.
+No service-role key is needed for ordinary patient/staff operations. Google and Lovable OAuth plus email/password sign-in are enabled. Email signup requires confirmation. Password reset returns to `/reset-password`.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Authorized staff setup
+The project owner assigns an existing authenticated account to a synthetic facility using the managed database tools by adding `user_id`, `facility_id` and `role='staff'` to `public.user_roles`. Never assign roles from client metadata or allow self-service grants. Assign `nasrapur` for the signature demonstration. Without assignment, the staff page correctly blocks changes.
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+## Signature live demonstration
+1. Sign in as a patient. Start the microphone in Marathi and ask “उद्या जवळच्या दवाखान्यात डॉक्टर आहेत का?”
+2. The assistant looks up current database data, explains the nearest Velhe facility is unavailable and offers the available Nasrapur alternative.
+3. Ask for tomorrow at 10:30 AM. The assistant prepares a stored proposal, reads back exact details, then asks for confirmation. Say “होय करा”. Verify the saved record under My appointments. All speech explicitly describes demonstration data.
+4. In another signed-in session with an assigned staff account, open Hospital workspace and choose Hindi or Gujarati. Ask to mark the assigned Nasrapur general physician unavailable. Confirm after the read-back.
+5. Check the patient appointment status and notification. Repeating confirmation reuses the stored operation; it does not duplicate writes.
 
-## Built with
+Voice credentials are sent only over the same-origin app control socket, never to a third-party page. The gateway model defaults are `openai/gpt-live-1.1` and `openai/gpt-6.1-sol`. Use the shared hook, native relay, server-owned run IDs, transcript revision guards, business proposals, heartbeat and Stop lifecycle. Calls use workspace credits; initialization has a 15-second voice minimum. Stop silences media immediately while waiting briefly for final usage.
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+## Dataset infrastructure / integrations still pending
+No BHASHINI or AI4Bharat connection is provisioned. No licensed speech recordings or translation corpora have been imported. The dataset register starts empty. Planned languages are unsupported; transcription accuracy, dialects, field reliability and all impact outcomes are unmeasured. Real-time captioning is not a clinical transcript and may contain errors.
+
+Use `scripts/validate-corpus.ts` to validate and deduplicate a consented public text corpus manifest offline before licensing review. It does not import recordings or claim legal clearance. A future authenticated ingestion service, audio validation, consent-based correction collection and measured language benchmarks are pending. Never upload private patient records for training.
+
+Pilot targets: 100 users / five facilities, 80% independent voice task completion, 30% fewer unsuccessful visits versus a measured baseline. These are ambitions, not results.
+
+Real facility/provider agreements, location search, verified human telephone contacts, appointment provider integration, hours/diagnostic/closure updates, appointment cancellation, transport feeds, scheduled reminders and SMS are not implemented. In-app appointment change notifications are implemented. Before a real pilot, replace synthetic data through verified partnerships and complete accessibility, security, linguistic and consent review.
+
+## Deployment and Docker
+Publish through Lovable for the Cloudflare Worker deployment and real WebSocket handling. Docker provides a **local development environment only**, with the Vite voice upgrade adapter; it is not a production replacement for the Worker/managed Cloud deployment. Start with `docker compose up --build` after supplying the managed variables through a local ignored `.env`. Do not copy secrets into images. Republish after changing server secrets.

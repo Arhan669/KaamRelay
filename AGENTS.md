@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep healthcare reads in public RLS-scoped queries and consequential writes in authenticated confirmation RPCs; database transactions enforce authorization, deduplication, freshness and capacity.
+- Use the shared Live voice hook and persistent relay for voice; preserve native delegation history, cancellation, heartbeat and final-usage draining.
+- Keep dataset coverage and impact targets separate from measured results; only persisted and evaluated data may populate measured statistics.

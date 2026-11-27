@@ -1,0 +1,8 @@
+.git
+.jj
+node_modules
+.env
+.env.*
+.output
+.vite
+mnt
