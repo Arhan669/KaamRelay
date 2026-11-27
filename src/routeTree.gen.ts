@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppointmentsRouteImport } from './routes/appointments'
+import { Route as DemoRouteImport } from './routes/demo'
 import { Route as FacilitiesRouteImport } from './routes/facilities'
 import { Route as ImpactRouteImport } from './routes/impact'
 import { Route as LanguagesRouteImport } from './routes/languages'
@@ -25,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const AppointmentsRoute = AppointmentsRouteImport.update({
   id: '/appointments',
   path: '/appointments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FacilitiesRoute = FacilitiesRouteImport.update({
@@ -56,6 +62,7 @@ const StaffRoute = StaffRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/appointments': typeof AppointmentsRoute
+  '/demo': typeof DemoRoute
   '/facilities': typeof FacilitiesRoute
   '/impact': typeof ImpactRoute
   '/languages': typeof LanguagesRoute
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/appointments': typeof AppointmentsRoute
+  '/demo': typeof DemoRoute
   '/facilities': typeof FacilitiesRoute
   '/impact': typeof ImpactRoute
   '/languages': typeof LanguagesRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/appointments': typeof AppointmentsRoute
+  '/demo': typeof DemoRoute
   '/facilities': typeof FacilitiesRoute
   '/impact': typeof ImpactRoute
   '/languages': typeof LanguagesRoute
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/appointments'
+    | '/demo'
     | '/facilities'
     | '/impact'
     | '/languages'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/appointments'
+    | '/demo'
     | '/facilities'
     | '/impact'
     | '/languages'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/appointments'
+    | '/demo'
     | '/facilities'
     | '/impact'
     | '/languages'
@@ -114,6 +126,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppointmentsRoute: typeof AppointmentsRoute
+  DemoRoute: typeof DemoRoute
   FacilitiesRoute: typeof FacilitiesRoute
   ImpactRoute: typeof ImpactRoute
   LanguagesRoute: typeof LanguagesRoute
@@ -135,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/appointments'
       fullPath: '/appointments'
       preLoaderRoute: typeof AppointmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/facilities': {
@@ -178,6 +198,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppointmentsRoute: AppointmentsRoute,
+  DemoRoute: DemoRoute,
   FacilitiesRoute: FacilitiesRoute,
   ImpactRoute: ImpactRoute,
   LanguagesRoute: LanguagesRoute,

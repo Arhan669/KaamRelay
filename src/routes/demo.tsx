@@ -1,0 +1,23 @@
+import { createFileRoute,Link } from '@tanstack/react-router';
+import { Mic,CalendarCheck,BellRing,ShieldCheck,ArrowRight,Languages,HeartPulse,TriangleAlert } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { pageHead } from '@/lib/health-rules';
+export const Route=createFileRoute('/demo')({head:()=>pageHead('Judge walkthrough','A 3-minute voice journey: a patient speaks, a clinic confirms by voice, the patient is notified. No forms, no typing.'),component:Demo});
+const steps=[
+{icon:Mic,who:'Patient',title:'Speak, don’t type',text:'Press the microphone and say what you need in your own language. The first sentence sets the language; if unsure, the assistant asks.',to:'/' as const,cta:'Open voice assistant'},
+{icon:CalendarCheck,who:'Patient',title:'Book by voice, confirm once',text:'Ask for a doctor near an area or PIN code. The assistant proposes a slot and books only after you clearly say yes.',to:'/facilities' as const,cta:'See facilities'},
+{icon:ShieldCheck,who:'Clinic staff',title:'Update availability by voice',text:'Assigned staff say “doctor available until 4 pm”. Only verified staff of that clinic can change it, and every record shows when it was verified.',to:'/staff' as const,cta:'Hospital workspace'},
+{icon:BellRing,who:'Patient',title:'Get notified, travel with certainty',text:'Affected patients receive a notification, so nobody walks hours to a closed clinic.',to:'/appointments' as const,cta:'My appointments'}];
+const phrases=[{lang:'Hindi',text:'मुझे कल सुबह वेल्हे में डॉक्टर से मिलना है'},{lang:'Marathi',text:'वेल्हे जवळ रक्त तपासणी कुठे होते?'},{lang:'Tamil',text:'எனக்கு காய்ச்சல், அருகில் மருத்துவர் இருக்கிறாரா?'},{lang:'English',text:'Is a doctor available near PIN 412212 tomorrow?'}];
+function Demo(){return <>
+<div className="page-heading"><div><div className="eyebrow"><span className="dot"/>For judges · 3-minute walkthrough</div><h1>Never travel for nothing.</h1><p className="subtitle">In rural India, people walk hours to clinics that turn out closed or without a doctor. Today they would need to search, call or fill forms. Here, the whole job is done by speaking.</p></div></div>
+<div className="metric-grid">{[{icon:Mic,k:'Voice-first',v:'Every main task can be done by speaking'},{icon:Languages,k:'23 languages',v:'English + 22 Indian languages, experimental'},{icon:ShieldCheck,k:'Confirm before acting',v:'No booking or update without a spoken “yes”'}].map(m=><div key={m.k} className="metric-item"><m.icon size={21} className="text-primary"/><strong>{m.k}</strong><span>{m.v}</span></div>)}</div>
+<section><h2 className="section-title">The journey, step by step</h2><div className="mt-4 grid gap-4 sm:grid-cols-2">{steps.map((s,i)=><div key={s.title} className="rounded-lg border bg-card p-5"><div className="flex items-center gap-3"><span className="step-number">{i+1}</span><s.icon size={18} className="text-primary shrink-0"/><span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{s.who}</span></div><h3 className="mt-3 text-sm font-semibold">{s.title}</h3><p className="mt-2 text-xs leading-relaxed text-muted-foreground">{s.text}</p><Button variant="link" size="sm" className="px-0 mt-2" asChild><Link to={s.to}>{s.cta}<ArrowRight size={12}/></Link></Button></div>)}</div></section>
+<section className="mt-8"><h2 className="section-title">Try saying</h2><div className="mt-4 grid gap-3 sm:grid-cols-2">{phrases.map(p=><div key={p.lang} className="rounded-lg border p-4"><div className="text-[10px] font-semibold uppercase tracking-wider text-primary">{p.lang}</div><p className="mt-1 text-sm">“{p.text}”</p></div>)}</div></section>
+<section className="mt-8"><h2 className="section-title">Built with safety first</h2><ul className="mt-3 grid gap-2 text-xs leading-relaxed text-muted-foreground">
+<li className="flex gap-2"><HeartPulse size={14} className="text-primary shrink-0 mt-0.5"/>Emergency signs are never delayed: the assistant tells people to call 112 or 108 right away.</li>
+<li className="flex gap-2"><ShieldCheck size={14} className="text-primary shrink-0 mt-0.5"/>Medical answers are grounded in public WHO summaries; no diagnoses are given.</li>
+<li className="flex gap-2"><ShieldCheck size={14} className="text-primary shrink-0 mt-0.5"/>Bookings and staff updates are checked by the server: only the right person can change the right record.</li>
+<li className="flex gap-2"><TriangleAlert size={14} className="text-warning shrink-0 mt-0.5"/>Honest by design: clinic records are synthetic demo data, and pilot targets (100 users, 5 clinics) are goals, not results.</li></ul></section>
+<div className="mt-8"><Button asChild><Link to="/"><Mic size={14}/>Start the voice demo</Link></Button></div>
+</>;}
