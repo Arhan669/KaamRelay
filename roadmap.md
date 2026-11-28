@@ -1,4 +1,7 @@
 # Awaaz He Pehchan
+- [x] Add judge-facing Docker startup without a required .env file and document optional configuration; equivalent isolated startup verified without private keys
+- [x] Rewrite README as the creator’s first-project introduction with honest capabilities and setup
+- [ ] Run the actual Docker container — blocked: Docker is not installed in this sandbox; run the documented command locally
 - [x] Review supplied competition excerpt: prioritize one real problem whose main task is completed by voice; excerpt does not specify demo-data eligibility
 - [ ] Confirm explicit competition demo-data restrictions — full eligibility rules not supplied
 - [x] Area / six-digit Indian PIN-code validation and recorded-location matching; three public WHO references ground medical answers

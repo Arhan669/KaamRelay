@@ -1,0 +1,11 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      # Public demo connection only; no private AI keys are required to load the app.
+      SUPABASE_URL: "${SUPABASE_URL:-https://c--d55d4d2f-ea8c-4162-a78f-db87c8409003-prod.lovable.cloud}"
+      SUPABASE_PUBLISHABLE_KEY: "${SUPABASE_PUBLISHABLE_KEY:-sb_publishable_0nObWxOJb7eso4N9WqzUeg_h5PMF7JV}"
+      VITE_SUPABASE_URL: "${VITE_SUPABASE_URL:-https://c--d55d4d2f-ea8c-4162-a78f-db87c8409003-prod.lovable.cloud}"
+      VITE_SUPABASE_PUBLISHABLE_KEY: "${VITE_SUPABASE_PUBLISHABLE_KEY:-sb_publishable_0nObWxOJb7eso4N9WqzUeg_h5PMF7JV}"

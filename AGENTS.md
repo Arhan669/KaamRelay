@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Application architecture
+- Keep docker-compose.yml as the single local Docker entry point with public demo connection defaults and no required env_file; judges must be able to open the app without private configuration.
 - Keep healthcare reads in public RLS-scoped queries and consequential writes in authenticated confirmation RPCs; database transactions enforce authorization, deduplication, freshness and capacity.
 - Use the shared Live voice hook and persistent relay for voice; preserve native delegation history, cancellation, heartbeat and final-usage draining.
 - Keep dataset coverage and impact targets separate from measured results; only persisted and evaluated data may populate measured statistics.
