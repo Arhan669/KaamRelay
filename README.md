@@ -1,4 +1,4 @@
-# Awaaz He Pehchan — Never Travel for Nothing
+# HearMe — Never Travel for Nothing
 
 My first AI project, built for the Scaler / Wispr Flow Voice AI Hackathon.
 
@@ -6,7 +6,7 @@ My first AI project, built for the Scaler / Wispr Flow Voice AI Hackathon.
 
 I want finding healthcare to feel like a conversation, not another form to fill in. Someone should be able to ask whether a doctor is available before spending time and money travelling to a clinic.
 
-**Awaaz He Pehchan** is my attempt to make that possible through voice, especially for people in rural and semi-urban India who would rather speak in their own language than type into an English portal.
+**HearMe** is my attempt to make that possible through voice, especially for people in rural and semi-urban India who would rather speak in their own language than type into an English portal.
 
 The goal is simple: **speak first, check before travelling, and confirm before booking.** This is a healthcare-access prototype, not a diagnosis service or an official government service.
 

@@ -1,4 +1,4 @@
-# Awaaz He Pehchan
+# HearMe
 - [x] Add judge-facing Docker startup without a required .env file and document optional configuration; equivalent isolated startup verified without private keys
 - [x] Rewrite README as the creator’s first-project introduction with honest capabilities and setup
 - [ ] Run the actual Docker container — blocked: Docker is not installed in this sandbox; run the documented command locally
