@@ -52,6 +52,60 @@ export type Database = {
           },
         ]
       }
+      assignments: {
+        Row: {
+          completed_qty: number
+          created_at: string
+          id: string
+          note: string | null
+          order_id: string
+          quantity: number
+          rate_per_unit: number
+          status: string
+          updated_at: string
+          worker_id: string
+        }
+        Insert: {
+          completed_qty?: number
+          created_at?: string
+          id?: string
+          note?: string | null
+          order_id: string
+          quantity: number
+          rate_per_unit: number
+          status?: string
+          updated_at?: string
+          worker_id: string
+        }
+        Update: {
+          completed_qty?: number
+          created_at?: string
+          id?: string
+          note?: string | null
+          order_id?: string
+          quantity?: number
+          rate_per_unit?: number
+          status?: string
+          updated_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assignments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignments_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       facilities: {
         Row: {
           area: string
@@ -201,6 +255,60 @@ export type Database = {
         }
         Relationships: []
       }
+      orders: {
+        Row: {
+          area: string
+          budget_per_unit: number
+          completed_qty: number
+          created_at: string
+          deadline: string
+          id: string
+          is_demo: boolean
+          language: string
+          own_capacity_per_day: number
+          product: string
+          quality_level: number
+          quantity: number
+          skill: string
+          status: string
+          user_id: string | null
+        }
+        Insert: {
+          area?: string
+          budget_per_unit: number
+          completed_qty?: number
+          created_at?: string
+          deadline: string
+          id?: string
+          is_demo?: boolean
+          language?: string
+          own_capacity_per_day?: number
+          product: string
+          quality_level?: number
+          quantity: number
+          skill: string
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          area?: string
+          budget_per_unit?: number
+          completed_qty?: number
+          created_at?: string
+          deadline?: string
+          id?: string
+          is_demo?: boolean
+          language?: string
+          own_capacity_per_day?: number
+          product?: string
+          quality_level?: number
+          quantity?: number
+          skill?: string
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           facility_id: string
@@ -227,6 +335,51 @@ export type Database = {
           },
         ]
       }
+      workers: {
+        Row: {
+          area: string
+          capacity_per_day: number
+          current_load: number
+          id: string
+          languages: string[]
+          name: string
+          quality_level: number
+          rate_per_unit: number
+          recent_opportunities: number
+          skills: string[]
+          synthetic: boolean
+          verified: boolean
+        }
+        Insert: {
+          area: string
+          capacity_per_day: number
+          current_load?: number
+          id: string
+          languages: string[]
+          name: string
+          quality_level?: number
+          rate_per_unit: number
+          recent_opportunities?: number
+          skills: string[]
+          synthetic?: boolean
+          verified?: boolean
+        }
+        Update: {
+          area?: string
+          capacity_per_day?: number
+          current_load?: number
+          id?: string
+          languages?: string[]
+          name?: string
+          quality_level?: number
+          rate_per_unit?: number
+          recent_opportunities?: number
+          skills?: string[]
+          synthetic?: boolean
+          verified?: boolean
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -236,8 +389,30 @@ export type Database = {
         Args: { p_operation_id: string }
         Returns: Json
       }
+      copy_sample_order: { Args: never; Returns: string }
       prepare_health_operation: {
         Args: { p_arguments: Json; p_kind: string }
+        Returns: string
+      }
+      propose_assignments: {
+        Args: { p_items: Json; p_order_id: string }
+        Returns: number
+      }
+      release_assignment: {
+        Args: { p_id: string; p_keep: number }
+        Returns: number
+      }
+      report_assignment_progress: {
+        Args: {
+          p_completed: number
+          p_delayed: boolean
+          p_id: string
+          p_note: string
+        }
+        Returns: string
+      }
+      respond_assignment: {
+        Args: { p_accept: boolean; p_id: string }
         Returns: string
       }
     }

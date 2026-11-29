@@ -1,24 +1,24 @@
-# HearMe — Never Travel for Nothing
+# KaamRelay AI — No Order Left Behind
 
-My first AI project, built for the Scaler / Wispr Flow Voice AI Hackathon.
+My first AI project, built for the Scaler / Wispr Flow Voice AI Hackathon (theme: livelihood and small business).
 
 ## Why I am building this
 
-I want finding healthcare to feel like a conversation, not another form to fill in. Someone should be able to ask whether a doctor is available before spending time and money travelling to a clinic.
+A tailor gets an order for 100 school uniforms but can stitch only 40 before Friday. Today she either turns the order down or misses the deadline — while other skilled women nearby sit without work. Finding them means phone calls, WhatsApp forwards and guesswork about who is free and what to pay.
 
-**HearMe** is my attempt to make that possible through voice, especially for people in rural and semi-urban India who would rather speak in their own language than type into an English portal.
+**KaamRelay** turns that lost order into shared income. The owner just *says* the problem in her own language. KaamRelay calculates the exact shortage, proposes a fair split among nearby verified workers who have the skill and free time, and each worker hears the pieces, pay and deadline in their language and says yes or no. If someone falls behind, the plan is recalculated — but nobody's work is moved without their agreement.
 
-The goal is simple: **speak first, check before travelling, and confirm before booking.** This is a healthcare-access prototype, not a diagnosis service or an official government service.
+This is not a bookkeeping app, a marketplace or a chatbot. It is **voice-first order rescue**.
 
 ## What I have built
 
-- **Voice-first assistant:** microphone conversations, streamed captions and spoken replies. Automatic mode asks the model to identify the first sentence’s language and ask the user when unsure.
-- **Indian-language choices:** English and 22 scheduled Indian languages are selectable. Speech support is experimental; language and dialect accuracy have not been field-tested.
-- **Healthcare discovery:** area-name and six-digit Indian PIN-code matching against recorded facility locations, with source and freshness labels.
-- **Appointment journey:** prepare a demonstration appointment, read back its details and save it only after explicit confirmation and sign-in.
-- **Staff journey:** assigned staff can confirm availability changes; affected appointments receive in-app change notifications.
-- **Medical references:** three curated WHO summaries cover hypertension, diabetes and diarrhoeal disease. This is source grounding, not model training or clinical validation.
-- **Judge walkthrough:** `/demo` presents the intended patient-to-clinic-to-patient journey.
+- **Voice command centre:** live microphone conversation with captions, spoken replies and a repeat button. Automatic mode detects the first sentence's language and asks when unsure. English and 22 Indian languages are selectable; Marathi, Hindi and Gujarati are the priority pilots.
+- **Live order rescue board:** a bar showing completed, shared, still-makeable, delayed and at-risk pieces, updating live.
+- **Matching engine (deterministic):** skill, quality level, worker's own rate within budget, free capacity before the deadline, current workload, same area and fair distribution (fewer recent jobs first, nobody takes more than half when others can help). AI explains; it never invents capacity or pay.
+- **Consent everywhere:** every voice change is read back and saved only after a clear spoken yes. Offers count as covered only once a worker accepts. Delayed work is never reassigned automatically.
+- **Worker dashboard:** offers, agreed work, capacity and earnings.
+- **Impact and language dashboards:** measured counts from real records, kept separate from pilot targets; honest language coverage and dataset register.
+- **Tests:** shortage, deadline, matching, fairness and confirmation rules in `src/test/kaam-rules.test.ts`.
 
 ## Run it with Docker
 
@@ -32,7 +32,7 @@ Open **http://localhost:8080** to see the app’s main screen. Stop it with `Ctr
 
 **No `.env` file or private OpenAI/Google key is required to open the app.** Docker supplies the existing public demo connection. Internet access is needed to download dependencies and access hosted demonstration records and imagery. This is not a fully offline app.
 
-Live AI voice requires authorized service access and is not guaranteed in a key-free local container. If its connection cannot be established, the voice panel reports an error; the ordinary app screens remain usable. Saving appointments needs sign-in, and staff changes also need an assigned staff role. The published voice journey still needs end-to-end verification.
+Live AI voice requires authorized service access and is not guaranteed in a key-free local container. If its connection cannot be established, the voice panel reports an error; the ordinary app screens remain usable. Saving orders and work shares needs sign-in. The published voice journey still needs end-to-end verification.
 
 Docker runs the local development server with its voice connection adapter. It is a judging/development setup, not a replacement for the managed production deployment.
 
@@ -54,26 +54,22 @@ bun run dev --host 0.0.0.0 --port 8080
 Run the focused tests:
 
 ```bash
-bunx vitest run src/test/health-rules.test.ts src/test/app-routing.test.tsx --maxWorkers=2
+bunx vitest run src/test/kaam-rules.test.ts src/test/app-routing.test.tsx --maxWorkers=2
 ```
 
 ## Technology and original work
 
 React 19, TanStack Start, Tailwind CSS, Radix UI, Lovable Cloud for auth and persistent records, and a live AI audio relay.
 
-The project includes custom healthcare rules, booking and staff confirmation flows, patient notifications, the live voice hook and relay, location matching, and medical-reference grounding. The voice hook and relay alone exceed 300 lines combined; generated files and starter UI components should not be counted as original hackathon work. Eligibility and work dates remain subject to the competition’s rules.
+The project includes the order-rescue matching rules, consent RPCs, live rescue board, worker dashboard, voice tool and the live voice hook and relay. The voice hook and relay alone exceed 300 lines combined; generated files and starter UI components should not be counted as original hackathon work. Eligibility and work dates remain subject to the competition’s rules.
 
 ## Honest limits of this demonstration
 
-- All five facilities, availability, distances and bookings are synthetic demonstration data, not real hospital bookings.
-- Existing facilities have no verified postal codes. PIN searches therefore return no recorded matches rather than inventing nearby hospitals. Demonstration distances are not distances from the user’s entered location.
-- Nationwide hospital discovery, real facility partnerships, SMS, transport feeds and licensed Indic speech corpora are not connected.
-- The complete signed-in spoken booking → staff update → patient notification flow has not yet been verified end to end.
-- No language accuracy, clinical validation or real-world impact is claimed. Pilot ambitions are targets, not measured results.
-- General answers have no live web search. Medical answers outside the three reviewed topics lack curated source coverage.
-
-**In an emergency, seek immediate care or call 112; 108 is an ambulance option where available. Do not wait for an availability check.**
+- The ten workers and the sample order are synthetic. Sample workers cannot speak for themselves, so the signed-in owner records their replies.
+- Language support is model-based and not field-tested. BHASHINI, AI4Bharat and licensed speech corpora are not connected yet.
+- The full spoken rescue (order → offers → acceptance → delay → recovery) has not been verified end to end by voice.
+- Pilot goals are targets, not measured results.
 
 ## What I want to build next
 
-Connect verified clinics, improve recorded location coverage, evaluate speech with consenting speakers, and test whether the product genuinely helps people avoid unsuccessful journeys. My first milestone is an honest, working voice-first demonstration—not a claim that the healthcare network is already nationwide.
+Real workers answering offers by phone call or WhatsApp voice note, self-help group partnerships in Pune and Surat, and a consented correction loop to improve regional work vocabulary.

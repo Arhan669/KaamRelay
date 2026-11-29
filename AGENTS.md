@@ -31,8 +31,8 @@ use the editor.
 
 ## Application architecture
 - Keep docker-compose.yml as the single local Docker entry point with public demo connection defaults and no required env_file; judges must be able to open the app without private configuration.
-- Keep healthcare reads in public RLS-scoped queries and consequential writes in authenticated confirmation RPCs; database transactions enforce authorization, deduplication, freshness and capacity.
+- Keep order and work-share changes in authenticated security-definer RPCs that check ownership, remaining quantity and status; nothing reassigns or reduces accepted work without an explicit release step.
+- Compute shortage, matching, pay and deadlines only in src/lib/kaam-rules.ts (shared by UI and voice tool, covered by tests); the AI interprets speech and explains, never computes capacity.
 - Use the shared Live voice hook and persistent relay for voice; preserve native delegation history, cancellation, heartbeat and final-usage draining.
 - Keep dataset coverage and impact targets separate from measured results; only persisted and evaluated data may populate measured statistics.
-- Match PIN codes only against recorded facility postal codes and disclose location coverage gaps; never infer proximity from demonstration distances.
-- Ground medical speech in curated public source summaries shared by the live and delegated prompts; source grounding is not fine-tuning or clinical validation.
+- Voice tool changes are prepared, read back and executed only after a spoken yes found in transcripts after the proposal.

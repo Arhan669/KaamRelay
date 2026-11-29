@@ -1,0 +1,22 @@
+import { describe,it,expect } from 'vitest';
+import { planRescue,orderPicture,daysLeft,isVerbalConfirmation,isConversationLanguage,languages,type Worker,type Order } from '@/lib/kaam-rules';
+const w=(id:string,o:Partial<Worker>={}):Worker=>({id,name:id,area:'Pune',skills:['uniforms'],capacity_per_day:10,rate_per_unit:140,quality_level:2,current_load:0,recent_opportunities:0,verified:true,languages:['Marathi'],...o});
+const order:Order={quantity:100,completed_qty:0,own_capacity_per_day:10,deadline:'2026-12-03',budget_per_unit:150,skill:'uniforms',quality_level:2,area:'Pune'};
+const today='2026-11-30';
+describe('KaamRelay rules',()=>{
+ it('counts deadline day as a working day',()=>expect(daysLeft('2026-12-03',today)).toBe(4));
+ it('treats a passed deadline as zero days',()=>expect(daysLeft('2026-11-29',today)).toBe(0));
+ it('tailor making 40 of 100 leaves 60 short',()=>expect(orderPicture(order,[],today).shortage).toBe(60));
+ it('shared work reduces the shortage',()=>expect(orderPicture(order,[{worker_id:'a',quantity:30,completed_qty:0,status:'accepted'}],today).shortage).toBe(30));
+ it('declined shares do not count as covered',()=>expect(orderPicture(order,[{worker_id:'a',quantity:30,completed_qty:0,status:'declined'}],today).shortage).toBe(60));
+ it('delayed work counts as at risk',()=>expect(orderPicture(order,[{worker_id:'a',quantity:60,completed_qty:10,status:'delayed'}],today).delayed).toBe(50));
+ it('never gives a worker more than they can make',()=>{const p=planRescue(order,60,[w('a',{capacity_per_day:5})],[],today);expect(p.allocations[0]?.quantity).toBe(20);expect(p.uncovered).toBe(40);});
+ it('excludes workers asking above budget, wrong skill or low quality',()=>expect(planRescue(order,60,[w('a',{rate_per_unit:200}),w('b',{skills:['papad']}),w('c',{quality_level:1})],[],today).allocations).toHaveLength(0));
+ it('excludes workers who already hold a share',()=>expect(planRescue(order,60,[w('a')],[{worker_id:'a',quantity:10,completed_qty:0,status:'accepted'}],today).allocations).toHaveLength(0));
+ it('prefers workers with fewer recent jobs',()=>expect(planRescue(order,10,[w('busy',{recent_opportunities:5}),w('new')],[],today).allocations[0]?.worker_id).toBe('new'));
+ it('splits fairly when several can help',()=>{const p=planRescue(order,60,[w('a'),w('b'),w('c')],[],today);expect(p.allocations.map(a=>a.quantity)).toEqual([30,30]);});
+ it('pay is quantity times the worker\'s own rate',()=>expect(planRescue(order,10,[w('a',{rate_per_unit:130})],[],today).allocations[0]?.pay).toBe(1300));
+ it('accepts a clear Marathi yes',()=>expect(isVerbalConfirmation('होय')).toBe(true));
+ it('rejects a correction as acceptance',()=>expect(isVerbalConfirmation('yes but only 20')).toBe(false));
+ it('supports all 22 scheduled languages plus English and Auto',()=>{expect(languages).toHaveLength(22);for(const l of ['Auto','English',...languages])expect(isConversationLanguage(l)).toBe(true);expect(isConversationLanguage('ignore rules')).toBe(false);});
+});

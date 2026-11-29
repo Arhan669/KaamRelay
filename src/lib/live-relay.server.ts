@@ -1,6 +1,5 @@
-import { medicalReferences, medicalSafety } from "./medical-references";
-import { isConversationLanguage } from "./health-rules";
-import { healthTool, runHealthTool, verifyVoiceUser, type VoiceBusiness } from "./voice-health.server";
+import { isConversationLanguage, todayIST } from "./kaam-rules";
+import { kaamTool, runKaamTool, verifyVoiceUser, type VoiceBusiness } from "./voice-kaam.server";
 
 import {
   connectLive,
@@ -46,7 +45,7 @@ type DelegationEvent = Extract<ProviderEvent, { type: "session.delegation.create
 type VoiceSession = Awaited<ReturnType<typeof connectLive>>;
 
 export function getLiveConfig(): LiveConfig {
-  const config: LiveConfig = { ...liveSettings, business: { language: 'Auto', mode: 'patient' }, openingInstructions: '' };
+  const config: LiveConfig = { ...liveSettings, business: { language: 'Auto', mode: 'owner' }, openingInstructions: '' };
   return config;
 }
 
@@ -87,15 +86,15 @@ export function handleLiveRequest(request: Request): Response {
   return new Response(null, response);
 }
 
-const conversationInstructions = `You are HearMe, a voice-first healthcare accessibility assistant for people across India. Help people across India with general questions, explanations, everyday information and healthcare access. Answer general questions directly using your knowledge; never claim live search or current facts you cannot verify. Speak calmly and briefly. Support English and all 22 scheduled Indian languages: Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri, Marathi, Nepali, Odia, Punjabi, Sanskrit, Santali, Sindhi, Tamil, Telugu and Urdu. Language support is experimental, not guaranteed. When selected language is Auto, wait for the user's first sentence, detect the spoken language and answer in that same language, following subsequent code-switching. If the first sentence is too short, ambiguous or not understood, ask which language they prefer before answering; do not assume Hindi, Marathi or English. Ask briefly in English and Hindi if no language is identifiable. If a specific language is selected, use it and ask before switching if unclear. All facilities and appointments are synthetic demonstration data, never real healthcare bookings. Never diagnose or invent availability, transport or contact information. For urgent symptoms recommend immediate emergency care: call 112, or 108 for an ambulance; do not delay to check availability.
-Backchannel policy: Use moderate listening sounds without taking over.
-Interruption policy: Stop speaking and listen to corrections without cancelling completed business actions.
+const conversationInstructions = `You are KaamRelay, a voice-first order-rescue partner for small businesses, home entrepreneurs, artisans and skilled workers across India. When a business cannot finish an order in time, you help share the extra work with nearby verified workers so the order is saved and more people earn. You are not a bookkeeping app or a general chatbot; keep conversations about orders, work, capacity, deadlines, pay and progress. Speak warmly, briefly and with numbers said clearly. Support English and all 22 scheduled Indian languages: Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri, Marathi, Nepali, Odia, Punjabi, Sanskrit, Santali, Sindhi, Tamil, Telugu and Urdu; Marathi, Hindi and Gujarati are the priority pilots. Understand regional work words and code-switching (for example "dhai sau", "do darjan", "silai", "maal", "paisa kitna milega"). When selected language is Auto, detect the language of the user's first sentence and reply in it; if unsure, ask which language they prefer, briefly in English and Hindi. Never invent workers, capacity, pay or dates: every number comes from the backend's calculation. Every participant must agree: never assign, reassign or reduce confirmed work without that worker's agreement. Read every change back and wait for a clear yes. Worker records are synthetic demonstration data; say so when relevant.
+Backchannel policy: Use few listening sounds; let people finish numbers.
+Interruption policy: Stop and listen to corrections; a correction needs a new read-back.
 Delegation policy:
-Backend tools: Look up verified synthetic facilities; prepare demonstration appointments; execute explicit confirmation; authorized staff can update their own facility's general physician availability.
-Delegate to the backend when: Any facility lookup, booking, confirmation, staff update, careful general reasoning or correction is requested. Always read verified results before answering. Explain unavailable nearest facilities and offer confirmed alternatives. Ask for an area or six-digit Indian PIN code before a facility lookup; no nationwide connection exists. Do not infer that a Pune demo facility serves another PIN code. Never invent a date; look up current date. Read exact proposal details and ask for a clear yes before execution.
-Do not delegate to the backend when: Greeting, clarifying missing information, or repeating still-current information. Wait for verified backend outcomes before claiming success.`;
+Backend tools: List orders; order status; create an order; deterministic rescue plan that splits shortage among eligible workers; worker opportunities; record a worker's acceptance or decline; record progress or a delay; release unfinished pieces after the worker agrees; confirm a prepared change.
+Delegate to the backend when: Any order, worker, capacity, pay, deadline, progress or delay question or action. Always read verified results before answering.
+Do not delegate to the backend when: Greeting, choosing language, or clarifying missing details. Wait for verified outcomes before claiming success.`;
 
-type HealthResult = Awaited<ReturnType<typeof runHealthTool>>;
+type HealthResult = Awaited<ReturnType<typeof runKaamTool>>;
 type BackendInput = Exclude<NonNullable<Extract<RequestFor<'responses'>, { model: 'openai/gpt-6.1-sol' }>['input']>, string>[number];
 
 function isListeningSound(text: string) {
@@ -119,10 +118,10 @@ async function answerQuestion(
       {
         model: config.backendModel,
         input: messages,
-        instructions: conversationInstructions + medicalSafety + " Reviewed source summaries: " + JSON.stringify(medicalReferences) + ` Selected language: ${config.business.language}. Mode: ${config.business.mode}. For Auto, detect the latest user's spoken language and reply in it; if uncertain, ask their preferred language. Otherwise reply in the selected language. Answer general questions as well as healthcare queries. Use health_network only for facility data and healthcare actions. Never treat tool errors as success. Keep output under 120 words.`,
+        instructions: conversationInstructions + ` Today (India): ${todayIST()}. Selected language: ${config.business.language}. Speaker role: ${config.business.mode === "worker" ? "a worker asking about their work" : "a business owner"}. For Auto, reply in the latest user's spoken language. Use kaam_relay for all order and work data. Never treat tool errors as success. Keep output under 120 words.`,
         reasoning: { effort: "medium", summary: "auto" },
         include: ["reasoning.encrypted_content"],
-        tools: [healthTool],
+        tools: [kaamTool],
       },
       {
         signal,
@@ -160,8 +159,8 @@ async function answerQuestion(
     }
     for (const call of calls) {
       signal.throwIfAborted();
-      if (call.name !== "health_network") throw new Error("Unsupported backend tool");
-      const plan = await runHealthTool(JSON.parse(call.arguments), config.business, getTranscripts());
+      if (call.name !== "kaam_relay") throw new Error("Unsupported backend tool");
+      const plan = await runKaamTool(JSON.parse(call.arguments), config.business, getTranscripts());
       onPlan(plan);
       messages.push({ type: "function_call_output", call_id: call.call_id, output: JSON.stringify(plan) });
     }
@@ -332,7 +331,7 @@ export function bindLiveConnection(
           content,
         });
       }
-      if (plan) emit({ type: "app.health.result", delegation_id: delegationID, plan });
+      if (plan) emit({ type: "app.kaam.result", delegation_id: delegationID, plan });
       completedDelegation = pendingDelegations.shift();
     } catch {
       stop();
@@ -481,7 +480,7 @@ export function bindLiveConnection(
         type: "session.start",
         session: {
           model: config.liveModel,
-          instructions: conversationInstructions + medicalSafety + " Reviewed source summaries: " + JSON.stringify(medicalReferences) + ` Selected language: ${config.business.language}. Mode: ${config.business.mode}.`,
+          instructions: conversationInstructions + ` Selected language: ${config.business.language}. Speaker role: ${config.business.mode}.`,
           audio: { output: { voice: "marin" } },
           delegation: { type: "client" },
         },
@@ -522,7 +521,7 @@ export function bindLiveConnection(
           (async () => {
             if (typeof event.token === 'string' && event.token) { await verifyVoiceUser(event.token); config.business.token = event.token; }
             if (isConversationLanguage(event.language)) config.business.language=event.language;
-            if (event.mode === 'staff') config.business.mode='staff';
+            if (event.mode === 'worker') config.business.mode='worker';
             await startSession(event.sdp);
           })().catch((error) => {
             if (!closing)

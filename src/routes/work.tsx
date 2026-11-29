@@ -1,0 +1,16 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { HandHelping,BadgeCheck } from 'lucide-react';
+import { daysLeft,freeCapacity,pageHead,rupees } from '@/lib/kaam-rules';
+import { ordersQuery,sharesQuery,workersQuery } from '@/lib/kaam-data';
+import { VoicePanel } from '@/components/network/voice-panel';
+export const Route=createFileRoute('/work')({head:()=>pageHead('Worker opportunities','Workers hear offered work, pay and deadlines in their own language and accept or decline by voice.'),component:Work});
+function Work(){const workers=useQuery(workersQuery);const shares=useQuery(sharesQuery);const orders=useQuery(ordersQuery);const [id,setId]=useState('w-sunita');
+ const w=workers.data?.find(x=>x.id===id);const mine=(shares.data??[]).filter(s=>s.worker_id===id);const ord=Object.fromEntries((orders.data??[]).map(o=>[o.id,o]));
+ const earned=mine.reduce((n,s)=>n+s.completed_qty*Number(s.rate_per_unit),0);const expected=mine.filter(s=>['accepted','delayed','done'].includes(s.status)).reduce((n,s)=>n+s.quantity*Number(s.rate_per_unit),0);
+ return <><div className="page-heading"><div><div className="eyebrow"><span className="dot"/>Worker dashboard</div><h1>Work near you</h1><p className="subtitle">Your skills. Your price. Your yes.</p></div><HandHelping className="text-primary"/></div>
+ <label className="form-label" htmlFor="worker">View as sample worker</label><select id="worker" className="form-control max-w-xs" value={id} onChange={e=>setId(e.target.value)}>{workers.data?.map(x=><option key={x.id} value={x.id}>{x.name} · {x.area}</option>)}</select>
+ {w&&<div className="metric-grid"><div className="metric-item"><span>Skills · {w.languages.join(', ')}</span><strong className="text-xl!">{w.skills.join(', ')}</strong><span>{w.verified?<span className="inline-flex items-center gap-1 text-success"><BadgeCheck size={13}/>Verified sample</span>:'Not verified'} · quality {w.quality_level}/3</span></div><div className="metric-item"><span>Capacity</span><strong>{w.capacity_per_day}/day</strong><span>{w.current_load} pieces already committed · asks {rupees(Number(w.rate_per_unit))}/piece</span></div><div className="metric-item"><span>Earnings</span><strong>{rupees(earned)}</strong><span>earned so far · {rupees(expected)} expected from agreed work</span></div></div>}
+ <h2 className="section-title">Offers and agreed work</h2><div className="k-grid mt-3">{mine.length===0&&<p className="text-sm text-muted-foreground">No offers for this worker yet.</p>}{mine.map(s=>{const o=ord[s.order_id];return <div key={s.id} className="k-card"><span className={`pill ${s.status}`}>{s.status}</span><h3 className="font-bold mt-2">{o?.product??'Order'} · {s.quantity} pieces</h3><p className="text-xs text-muted-foreground mt-1">{rupees(s.quantity*Number(s.rate_per_unit))} total · {o?`${daysLeft(o.deadline)} days left`:''} · {s.completed_qty} done</p>{w&&o&&<p className="text-[11px] text-muted-foreground mt-2">Free capacity before deadline: {freeCapacity(w as never,daysLeft(o.deadline))}</p>}</div>;})}</div>
+ <div className="mt-6"><VoicePanel mode="worker"/></div><p className="text-[10px] text-muted-foreground mt-2">All workers here are synthetic demonstration profiles. Approximate area only — no phone numbers or addresses are shown.</p></>;}

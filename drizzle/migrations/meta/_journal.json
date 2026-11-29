@@ -15,6 +15,13 @@
       "when": 1795789637965,
       "tag": "0001_facility_postal_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795975975513,
+      "tag": "0002_kaamrelay_core",
+      "breakpoints": true
     }
   ]
 }
